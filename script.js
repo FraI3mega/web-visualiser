@@ -13,6 +13,7 @@ file.onchange = () => {
 let audioCtx; // lets us interact with the browser's audio
 let analyzer; // the audio analyzer!
 let data; // frequency data
+let max_data;
 audio.onplay = () => {
   // upon playing the song
   if (!audioCtx) {
@@ -30,13 +31,14 @@ audio.onplay = () => {
 
     data = new Uint8Array(analyzer.frequencyBinCount); // array of frequencies!
 
+    max_data = new Float32Array(data.length);
+    max_data = max_data.fill(5);
     draw();
   }
 
   audioCtx.resume();
 };
 
-const max_data = new Uint8Array(data.length);
 function draw() {
   // define a function called 'draw'
   analyzer.getByteFrequencyData(data);
@@ -45,12 +47,20 @@ function draw() {
 
   const barWidth = canvas.width / data.length; // define a bar width
 
-  ctx.fillStyle = "black";
   for (let i = 0; i < data.length; i++) {
     // loop through all frequencies in our data
-    const height = data[i];
-
+    const height = (data[i] / 255) * canvas.height;
+    if (data[i] >= max_data[i]) {
+      max_data[i] = data[i];
+    } else {
+      max_data[i] = Math.max(5, max_data[i] - 0.1);
+    }
+    ctx.fillStyle = `hsl(${(i / data.length) * 360 + 5}, 80%, 60%)`;
     ctx.fillRect(i * barWidth, canvas.height - height, barWidth - 1, height); // create one bar!
+
+    const max_height = (max_data[i] / 255) * canvas.height;
+    ctx.fillStyle = "green";
+    ctx.fillRect(i * barWidth, canvas.height - max_height, barWidth - 1, 3); // create one bar!
   }
   requestAnimationFrame(draw);
 }
