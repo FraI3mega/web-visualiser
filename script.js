@@ -73,13 +73,29 @@ function drawBar() {
 }
 
 function drawWave() {
+  const centerX = canvasWave.width / 2;
+  const centerY = canvasWave.height / 2;
+  const gradient = ctxWave.createRadialGradient(
+    centerX,
+    centerY,
+    canvasWave.width / 8,
+    centerX,
+    centerY,
+    canvasWave.width / 2,
+  );
+  gradient.addColorStop(0, "hsl(280, 90%, 60%)"); // Deep inward trough (purple)
+  gradient.addColorStop(0.35, "hsl(200, 90%, 55%)"); // Baseline silence (blue/cyan)
+  gradient.addColorStop(0.7, "hsl(140, 85%, 55%)"); // Medium wave (green)
+  gradient.addColorStop(1, "hsl(10, 95%, 60%)");
+
   analyzer.getByteTimeDomainData(dataWave);
 
   ctxWave.clearRect(0, 0, canvasWave.width, canvasWave.height);
 
-  ctxWave.lineWidth = 2;
+  ctxWave.lineWidth = 3;
 
   ctxWave.beginPath();
+  ctxWave.strokeStyle = gradient;
 
   for (let i = 0; i < dataWave.length; i++) {
     const r = ((dataWave[i] / 255) * canvasWave.height) / 2;
