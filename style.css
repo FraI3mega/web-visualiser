@@ -1,0 +1,24 @@
+body {
+  background-color: midnightblue;
+  margin: 5px;
+}
+
+canvas {
+  margin-inline: auto;
+  display: block;
+}
+
+#control {
+  border: 1px solid black;
+  border-radius: 5px;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 5px;
+  background-color: steelblue;
+}
+
+#control * {
+  margin-inline: auto;
+  display: block;
+  color: white;
+}
