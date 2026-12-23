@@ -78,14 +78,29 @@ function drawWave() {
   ctxWave.clearRect(0, 0, canvasWave.width, canvasWave.height);
 
   ctxWave.lineWidth = 2;
-  const pointSpace = canvasWave.width / dataWave.length;
 
   ctxWave.beginPath();
 
-  ctxWave.moveTo(0, (dataWave[0] / 255) * canvasWave.height);
-  for (let i = 1; i < dataWave.length; i++) {
-    ctxWave.lineTo(i * pointSpace, (dataWave[i] / 255) * canvasWave.height);
+  for (let i = 0; i < dataWave.length; i++) {
+    const r = ((dataWave[i] / 255) * canvasWave.height) / 2;
+    const theta = Math.PI * (i / dataWave.length);
+    const x = r * Math.cos(theta);
+    const y = r * Math.sin(theta);
+    if (i == 0) {
+      ctxWave.moveTo(canvasWave.width / 2 + x, canvasWave.height / 2 + y);
+    } else {
+      ctxWave.lineTo(canvasWave.width / 2 + x, canvasWave.height / 2 + y);
+    }
   }
+  for (let i = dataWave.length - 1; i >= 0; i--) {
+    const r = ((dataWave[i] / 255) * canvasWave.height) / 2;
+    const theta = Math.PI * (2 - i / dataWave.length);
+    const x = r * Math.cos(theta);
+    const y = r * Math.sin(theta);
+
+    ctxWave.lineTo(canvasWave.width / 2 + x, canvasWave.height / 2 + y);
+  }
+  ctxWave.closePath();
   ctxWave.stroke();
   requestAnimationFrame(drawWave);
 }
