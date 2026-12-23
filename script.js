@@ -1,7 +1,9 @@
 const file = document.getElementById("file"); // file uploader
 const audio = document.getElementById("audio"); // you play audio through this
-const canvas = document.getElementById("canvas"); // the tag we draw our visualizer to
-const ctx = canvas.getContext("2d"); // allows us to draw to the canvas
+const canvasBar = document.getElementById("canvasBar"); // the tag we draw our visualizer to
+const ctxBar = canvasBar.getContext("2d"); // allows us to draw to the canvas
+const canvasWave = document.getElementById("canvasWave"); // the tag we draw our visualizer to
+const ctxWave = canvasWave.getContext("2d"); // allows us to draw to the canvas
 
 file.onchange = () => {
   // makes the function run whenever you upload a file
@@ -12,8 +14,11 @@ file.onchange = () => {
 
 let audioCtx; // lets us interact with the browser's audio
 let analyzer; // the audio analyzer!
-let data; // frequency data
+let dataBar; // frequency data
 let max_data;
+
+let dataWave;
+
 audio.onplay = () => {
   // upon playing the song
   if (!audioCtx) {
@@ -29,38 +34,58 @@ audio.onplay = () => {
     analyzer.fftSize = 256; // scary fast fourier transform, the math that lets this happen
     analyzer.smoothingTimeConstant = 0.95;
 
-    data = new Uint8Array(analyzer.frequencyBinCount); // array of frequencies!
+    dataBar = new Uint8Array(analyzer.frequencyBinCount); // array of frequencies!
+    dataWave = new Uint8Array(analyzer.fftSize);
 
-    max_data = new Float32Array(data.length);
+    max_data = new Float32Array(dataBar.length);
     max_data = max_data.fill(5);
-    draw();
+    drawBar();
+    drawWave();
   }
 
   audioCtx.resume();
 };
 
-function draw() {
+function drawBar() {
   // define a function called 'draw'
-  analyzer.getByteFrequencyData(data);
+  analyzer.getByteFrequencyData(dataBar);
 
-  ctx.clearRect(0, 0, canvas.width, canvas.height); // clear any other rectangles
+  ctxBar.clearRect(0, 0, canvasBar.width, canvasBar.height); // clear any other rectangles
 
-  const barWidth = canvas.width / data.length; // define a bar width
+  const barWidth = canvasBar.width / dataBar.length; // define a bar width
 
-  for (let i = 0; i < data.length; i++) {
+  for (let i = 0; i < dataBar.length; i++) {
     // loop through all frequencies in our data
-    const height = (data[i] / 255) * canvas.height;
-    if (data[i] >= max_data[i]) {
-      max_data[i] = data[i];
+    const height = (dataBar[i] / 255) * canvasBar.height;
+    if (dataBar[i] >= max_data[i]) {
+      max_data[i] = dataBar[i];
     } else {
-      max_data[i] = Math.max(5, max_data[i] - 0.1);
+      max_data[i] = Math.max(3, max_data[i] - 0.2);
     }
-    ctx.fillStyle = `hsl(${(i / data.length) * 360 + 5}, 80%, 60%)`;
-    ctx.fillRect(i * barWidth, canvas.height - height, barWidth - 1, height); // create one bar!
+    ctxBar.fillStyle = `hsl(${(i / dataBar.length) * 360 + 5}, 80%, 60%)`;
+    ctxBar.fillRect(i * barWidth, canvasBar.height - height, barWidth - 1, height); // create one bar!
 
-    const max_height = (max_data[i] / 255) * canvas.height;
-    ctx.fillStyle = "green";
-    ctx.fillRect(i * barWidth, canvas.height - max_height, barWidth - 1, 3); // create one bar!
+    const max_height = (max_data[i] / 255) * canvasBar.height;
+    ctxBar.fillStyle = "green";
+    ctxBar.fillRect(i * barWidth, canvasBar.height - max_height, barWidth - 1, 3); // create one bar!
   }
-  requestAnimationFrame(draw);
+  requestAnimationFrame(drawBar);
+}
+
+function drawWave() {
+  analyzer.getByteTimeDomainData(dataWave);
+
+  ctxWave.clearRect(0, 0, canvasWave.width, canvasWave.height);
+
+  ctxWave.lineWidth = 2;
+  const pointSpace = canvasWave.width / dataWave.length;
+
+  ctxWave.beginPath();
+
+  ctxWave.moveTo(0, (dataWave[0] / 255) * canvasWave.height);
+  for (let i = 1; i < dataWave.length; i++) {
+    ctxWave.lineTo(i * pointSpace, (dataWave[i] / 255) * canvasWave.height);
+  }
+  ctxWave.stroke();
+  requestAnimationFrame(drawWave);
 }
